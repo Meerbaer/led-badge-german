@@ -10,11 +10,15 @@ A single-page tool that turns text into a JSON file for the [Badge Magic](https:
 
 ## Use it
 
-Open `index.html` in a browser. There is nothing to build or install.
+Open https://meerbaer.github.io/led-badge-german/, or open `index.html` in a browser. There is nothing to build or install.
 
 To host it with GitHub Pages, go to Settings > Pages, choose "Deploy from a branch", then pick `main` and `/ (root)`.
 
 In the Badge Magic app, open your saved badges, choose import and pick the downloaded file.
+
+## Animation names
+
+The page uses the names from the older app version. Newer versions call `0x05` Animation, `0x06` Snowflake and `0x07` Picture. The badge only reads the number, so the result is the same. Preview timing is approximate.
 
 ## Credits
 
