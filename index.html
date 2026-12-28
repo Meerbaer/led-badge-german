@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LED badge message maker</title>
+<meta name="description" content="A generator for 44 by 11 LED name badge messages. Type up to 64 characters including German umlauts and ß, pick speed, animation and effects, watch a live badge preview, then download or copy a JSON file for the Badge Magic app. Warm orange page with a large black badge and a MEERBÄR for FOSSASIA on 40C3 dedication at the top.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140c06);--ink:light-dark(#160a0a,#fbeeee);--soft:light-dark(#6a5555,#c4a9a9);--line:light-dark(#160a0a2e,#fbeeee38);--band:light-dark(#ff9130,#f08224);--on:#1c0d02;--pick:light-dark(#c05200,#ff9f4a);--wash:light-dark(#ffeedd,#3a1f0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif}
+.in{max-width:1080px;margin:auto;padding-inline:16px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:21px;line-height:1.2;margin:0 0 12px;font-weight:700}
+p{margin:0}small{font-size:14px;color:var(--soft)}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:var(--on);padding:26px 0 14px}
+.stage{background:var(--band);padding-bottom:18px;position:sticky;top:0;z-index:2;padding-top:8px}
+.badge{background:#000;border-radius:clamp(10px,2vw,22px);padding:clamp(10px,3.2%,34px);box-shadow:0 6px 0 #0004}
+canvas{display:block;width:100%}
+.stage button{background:none;border:0;color:var(--on);min-height:44px;padding:0 4px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.under{display:flex;justify-content:space-between;align-items:center;color:var(--on);gap:12px;margin-bottom:-14px}
+.stage :focus-visible{outline-color:var(--on)}
+.love{font-size:clamp(18px,3.4vw,26px);line-height:1.25;font-weight:600;margin-bottom:12px;text-wrap:balance}
+@media(min-width:900px){.stage{position:static}}
+</style>
+<header><div class="in"><p class="love">MEERBÄR for FOSSASIA on 40C3 with love.</p><h1>LED badge message maker</h1></div></header>
+<div class="stage"><div class="in">
+  <div class="badge"><canvas id="led" role="img" aria-label="Badge preview"></canvas></div>
+  <div class="under"><span id="size"></span><button id="play" type="button">Pause</button></div>
+</div></div>
+<style>
+main{display:grid;gap:34px;padding-block:28px 40px}
+fieldset{border:0;margin:0;padding:0}legend{font-size:21px;font-weight:700;padding:0;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+textarea{display:block;width:100%;font-size:22px;line-height:1.35;padding:12px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);resize:none}
+.keys{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.keys button{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--wash);font-size:19px;font-weight:600}
+.keys #clear{width:auto;padding:0 16px;background:none;margin-left:auto;font-size:16px}
+.warn{margin-top:10px;background:var(--wash);border-radius:8px;padding:10px 14px}.warn:empty{display:none}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles label{position:relative;display:block;border:2px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.tiles canvas{background:#000;border-radius:5px;padding:5px;margin-bottom:8px}
+.tiles b{display:block;line-height:1.25;overflow-wrap:anywhere}.tiles small{display:block;line-height:1.3}
+.tiles input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tiles label:has(:checked){border-color:var(--pick);background:var(--wash);box-shadow:inset 0 0 0 1px var(--pick)}
+.tiles label:has(:focus-visible){outline:3px solid var(--pick);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pick)}
+.two{display:grid;gap:34px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:800px){.two{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.anim small{display:none}.tiles label{padding:7px}.tiles b{font-size:15px}}
+</style>
+<main class="in">
+<section>
+  <div class="top"><h2><label for="text">Message</label></h2><span id="count"></span></div>
+  <textarea id="text" rows="2" maxlength="64" spellcheck="false" autocomplete="off" aria-describedby="count warn"></textarea>
+  <div class="keys" id="keys"></div>
+  <div class="warn" id="warn" role="status"></div>
+</section>
+<section>
+  <div class="top"><h2><label for="speed">Speed</label></h2><b id="sp"></b></div>
+  <input type="range" id="speed" min="1" max="8" step="1">
+  <div class="top"><small>Slow</small><small>Fast</small></div>
+</section>
+<fieldset class="anim"><legend>Animation</legend><div class="tiles" id="modes"></div></fieldset>
+<div class="two">
+<fieldset><legend>Effects</legend><div class="tiles" id="effects"></div></fieldset>
+<fieldset><legend>Letter spacing</legend><div class="tiles seg" id="widths"></div></fieldset>
+</div>
+</main>
+<style>
+.out{background:var(--band);color:var(--on);padding:30px 0 40px}
+.out small{color:var(--on)}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.act button{flex:1 1 180px;min-height:52px;border-radius:10px;border:2px solid var(--on);background:none;color:var(--on);font-weight:700;font-size:18px}
+.act button:first-child{background:var(--on);color:#fff}.act button:disabled{opacity:.5}
+.out :focus-visible{outline-color:var(--on)}
+pre{margin:14px 0;background:#000;color:#fff;border-radius:10px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.out p{max-width:68ch}.out .how{margin-bottom:16px}
+</style>
+<section class="out"><div class="in">
+  <h2>JSON for the app</h2>
+  <p class="how">In the Badge Magic app, open your saved badges, choose import and pick the downloaded file. The file name becomes the badge name.</p>
+  <div class="act"><button id="save" type="button">Download .json</button><button id="copy" type="button">Copy JSON</button></div>
+  <p id="note" role="status"></p>
+  <pre id="json" tabindex="0" aria-label="Generated JSON"></pre>
+  <p><small>Animation names follow the older app version. Newer versions call 0x05 Animation, 0x06 Snowflake and 0x07 Picture. The badge only reads the number, so the result is the same. Preview timing is approximate. Letter shapes and preview logic are adapted from FOSSASIA Badge Magic (Apache 2.0); ß, ẞ, €, … and the German quotation marks were added here.</small></p>
+</div></section>
+<script>
+{
+// Letter shapes and preview logic adapted from FOSSASIA Badge Magic (Apache-2.0, see LICENSE-APACHE).
+// Changed: ported from Dart to JavaScript; added ß, ẞ, €, … and German quotation marks.
+const FONT={"0":"007cc6cedef6e6c6c67c00","1":"0018387818181818187e00","2":"007cc6060c183060c6fe00","3":"007cc606063c0606c67c00","4":"000c1c3c6cccfe0c0c1e00","5":"00fec0c0fc060606c67c00","6":"007cc6c0c0fcc6c6c67c00","7":"00fec6060c183030303000","8":"007cc6c6c67cc6c6c67c00","9":"007cc6c6c67e0606c67c00","#":"006c6cfe6c6cfe6c6c0000","&":"00386c6c3876dccccc7600","_":"00000000000000000000ff","-":"0000000000fe0000000000","?":"007cc6c60c181800181800","@":"00003c429da5adb6403c00","(":"000c183030303030180c00",")":"0030180c0c0c0c0c183000","=":"0000007e00007e00000000","+":"00000018187e1818000000","!":"00183c3c3c181800181800","'":"1818081000000000000000",":":"0000001818000018180000","%":"006092966c106cd2920c00","/":"000002060c183060c08000","\"":"6666222200000000000000","[":"003c303030303030303c00","]":"003c0c0c0c0c0c0c0c3c00"," ":"0000000000000000000000","*":"000000663cff3c66000000",",":"0000000000000030301020",".":"0000000000000000303000","$":"107cd6d6701cd6d67c1010","~":"0076dc0000000000000000","{":"000e181818701818180e00","}":"00701818180e1818187000","<":"00060c18306030180c0600",">":"006030180c060c18306000","^":"386cc60000000000000000","`":"1818100800000000000000",";":"0000001818000018180810","\\":"0080c06030180c06020000","|":"0018181818001818181800","a":"00000000780c7ccccc7600","b":"00e060607c666666667c00","c":"000000007cc6c0c0c67c00","d":"001c0c0c7ccccccccc7600","e":"000000007cc6fec0c67c00","f":"001c363078303030307800","g":"00000076cccccc7c0ccc78","h":"00e060606c76666666e600","i":"0018180038181818183c00","j":"0c0c001c0c0c0c0ccccc78","k":"00e06060666c78786ce600","l":"0038181818181818183c00","m":"00000000ecfed6d6d6c600","n":"00000000dc666666666600","o":"000000007cc6c6c6c67c00","p":"000000dc6666667c6060f0","q":"0000007ccccccc7c0c0c1e","r":"00000000de76606060f000","s":"000000007cc6701cc67c00","t":"00103030fc303030341800","u":"00000000cccccccccc7600","v":"00000000c6c6c66c381000","w":"00000000c6d6d6d6fe6c00","x":"00000000c66c38386cc600","y":"000000c6c6c6c67e060cf8","z":"00000000fe8c183062fe00","A":"00386cc6c6fec6c6c6c600","B":"00fc6666667c666666fc00","C":"007cc6c6c0c0c0c6c67c00","D":"00fc66666666666666fc00","E":"00fe66626878686266fe00","F":"00fe66626878686060f000","G":"007cc6c6c0c0cec6c67e00","H":"00c6c6c6c6fec6c6c6c600","I":"003c181818181818183c00","J":"001e0c0c0c0c0ccccc7800","K":"00e6666c6c786c6c66e600","L":"00f060606060606266fe00","M":"0082c6eefed6c6c6c6c600","N":"0086c6e6f6decec6c6c600","O":"007cc6c6c6c6c6c6c67c00","P":"00fc6666667c606060f000","Q":"007cc6c6c6c6c6d6de7c06","R":"00fc6666667c6c6666e600","S":"007cc6c660380cc6c67c00","T":"007e7e5a18181818183c00","U":"00c6c6c6c6c6c6c6c67c00","V":"00c6c6c6c6c6c66c381000","W":"00c6c6c6c6d6feeec68200","X":"00c6c66c7c387c6cc6c600","Y":"00666666663c1818183c00","Z":"00fec6860c183062c6fe00","Á":"0810386cc6c6fec6c6c600","À":"2010386cc6c6fec6c6c600","Â":"1028386cc6c6fec6c6c600","Ä":"2800386cc6c6fec6c6c600","Å":"1028107cc6c6fec6c6c600","É":"0810fe626878686266fe00","È":"2010fe626878686266fe00","Ê":"1028fe626878686266fe00","Ë":"2800fe626878686266fe00","Ě":"2810fe626878686266fe00","Í":"04083c1818181818183c00","Ì":"10083c1818181818183c00","Î":"08143c1818181818183c00","Ï":"14003c1818181818183c00","Ó":"08107cc6c6c6c6c6c67c00","Ò":"20107cc6c6c6c6c6c67c00","Ô":"10287cc6c6c6c6c6c67c00","Ö":"28007cc6c6c6c6c6c67c00","Ő":"14287cc6c6c6c6c6c67c00","Ú":"0810c6c6c6c6c6c6c67c00","Ù":"2010c6c6c6c6c6c6c67c00","Û":"1028c6c6c6c6c6c6c67c00","Ü":"2800c6c6c6c6c6c6c67c00","Ű":"1428c6c6c6c6c6c6c67c00","Ů":"102810c6c6c6c6c6c67c00","Ý":"04086666663c1818183c00","Ÿ":"14006666663c1818183c00","á":"00000810780c7ccccc7600","à":"00002010780c7ccccc7600","â":"00102800780c7ccccc7600","ä":"00002800780c7ccccc7600","å":"00102810780c7ccccc7600","é":"000008107cc6fec0c67c00","è":"000020107cc6fec0c67c00","ê":"001028007cc6fec0c67c00","ë":"000028007cc6fec0c67c00","ě":"000028107cc6fec0c67c00","í":"0000081038181818183c00","ì":"0000201038181818183c00","î":"0008140038181818183c00","ï":"0000140038181818183c00","ó":"000008107cc6c6c6c67c00","ò":"000020107cc6c6c6c67c00","ô":"001028007cc6c6c6c67c00","ö":"000028007cc6c6c6c67c00","ő":"000014287cc6c6c6c67c00","ú":"00000810cccccccccc7600","ù":"00002010cccccccccc7600","û":"00102800cccccccccc7600","ü":"00002800cccccccccc7600","ű":"00001428cccccccccc7600","ů":"00102810cccccccccc7600","ý":"000810c6c6c6c67e060cf8","ÿ":"002800c6c6c6c67e060cf8","Ç":"007cc6c6c0c0c0c67c1030","ç":"000000007cc6c0467c1030","Ñ":"342cc6e6f6decec6c6c600","ñ":"00342c00dc666666666600","Č":"28107cc6c6c0c0c6c67c00","č":"000028107cc6c0c0c67c00","Ď":"2810fc666666666666fc00","ď":"02061c0c7ccccccccc7600","Ň":"2810c6e6f6decec6c6c600","ň":"00002810dc666666666600","Ř":"2810fc66667c6c6666e600","ř":"00002810de76606060f000","Š":"28107cc6e0380cc6c67c00","š":"000028107cc6701cc67c00","Ť":"14087e7e5a181818183c00","ť":"00143430fc303030341800","Ž":"2810fe860c183062c6fe00","ž":"00002810fe8c183062fe00","ß":"0078ccccd8ccc6c6c6dc00","ẞ":"007ec6ccd8dcc6c6c6dc00","„":"000000000000006c6c2448","“":"24486c6c00000000000000","”":"6c6c244800000000000000","‚":"0000000000000030301020","‘":"1020303000000000000000","’":"3030102000000000000000","–":"0000000000fe0000000000","…":"0000000000000000dbdb00","€":"003c66c0f8c0f8c0663c00"};
+const W=44,H=11,$=i=>document.getElementById(i);
+const MODES=[['Left','Scrolls to the left'],['Right','Scrolls to the right'],['Up','Rolls upwards'],['Down','Rolls downwards'],['Fixed','Stands still'],['Snowflake','Flips page by page'],['Picture','Rows drop in, then out'],['Animation','Opens like a curtain'],['Laser','Drawn by a beam']];
+const FX=[['invert','Invert','Dark text, lit background'],['flash','Flash','Blinks. Shown as “Effect” in some versions'],['marquee','Marquee','Moving dots around the edge']];
+const WIDE=[['0','Compact','1 column between letters'],['1','Original','8 columns per letter']];
+const S={text:'Grüße aus Hamburg',speed:6,mode:0,invert:false,flash:false,marquee:false,wide:false};
+const blank=()=>Array.from({length:H},()=>Array(W).fill(false));
+const chars=t=>[...t.normalize('NFC').replace(/\s/g,' ')].slice(0,64);
+
+// text -> 11 rows of booleans, padded to whole 8-pixel blocks
+function build(text,wide,invert){
+  let m=Array.from({length:H},()=>[]);
+  for(const c of chars(text)){
+    const h=FONT[c];if(!h)continue;
+    let g=Array.from({length:H},(_,r)=>{const b=parseInt(h.substr(r*2,2),16);return Array.from({length:8},(_,i)=>!!(b>>(7-i)&1))});
+    if(!wide){
+      const on=[...Array(8).keys()].filter(i=>g.some(r=>r[i]));
+      g=on.length?g.map(r=>[...r.slice(on[0],on[on.length-1]+1),false]):g.map(()=>[false,false,false]);
+    }
+    m.forEach((r,i)=>r.push(...g[i]));
+  }
+  if(!m[0].length)return m;
+  const ink=m[0].length;
+  m.forEach(r=>{while(r.length%8)r.push(false)});
+  // the app bakes the inversion into the bitmap: a lit block with 3 dark columns either side
+  if(invert)m=m.map(r=>[0,0,0,1,...r.map(v=>!v),1,0,0,0].map(Boolean));
+  m.ink=ink;return m;
+}
+const toHex=m=>Array.from({length:m[0].length/8},(_,b)=>m.map(r=>parseInt(r.slice(b*8,b*8+8).map(v=>v?1:0).join(''),2).toString(16).padStart(2,'0')).join(''));
+
+// one frame of an animation
+function frame(m,mode,t){
+  const c=blank(),n=m[0].length;if(!n)return c;
+  const long=n>W,pages=Math.ceil(n/W),off=long?0:(W-n)>>1;
+  const at=(r,j,p)=>r>=0&&r<H&&!!m[r][long?p*W+j:j-off];
+  const each=f=>{for(let i=0;i<H;i++)for(let j=0;j<W;j++)c[i][j]=!!f(i,j)};
+  if(mode===0){const s=t%(n+W);each((i,j)=>m[i][j+s-W])}
+  else if(mode===1){const s=t%(n+W);each((i,j)=>m[i][n-s+j])}
+  else if(mode===2||mode===3){
+    const len=H*2+15,p=Math.floor(t/len)%pages,f=t%len;
+    const o=f<H?H-f:f<H+15?0:H+15-f;each((i,j)=>at(mode===2?i-o:i+o,j,p));
+  }
+  else if(mode===4){const o=Math.trunc((W-n)/2);each((i,j)=>m[i][j-o])}
+  else if(mode===5){const st=long&&n%48===0?48:W,p=Math.floor(t/W)%Math.ceil(n/st);each((i,j)=>m[i][p*st+j])}
+  else if(mode===6){
+    const len=H*8,p=Math.floor(t/len)%pages,f=t%len;
+    for(let r=H-1;r>=0;r--){
+      const d=(H-1-r)*2,y=f<H*4?Math.min(r,f-d):Math.max(r,r+f-H*4-d);
+      if(y>=0&&y<H)for(let j=0;j<W;j++)c[y][j]=at(r,j,p);
+    }
+  }
+  else if(mode===7){
+    const p=Math.floor(t/W)%pages,f=t%W,k=f%22,l=21-k,r=22+k;
+    each((i,j)=>j===l||j===r||(f<22?j>l&&j<r:j<l||j>r)&&at(i,j,p));
+  }
+  else{
+    const p=Math.floor(t/(W*2))%pages,f=t%(W*2),x=f%W;
+    each((i,j)=>f<W?at(i,Math.min(j,x),p):at(i,Math.max(j,x),p));
+  }
+  return c;
+}
+function effects(c,t,s){
+  if(s.flash&&t%8>=4)c.forEach(r=>r.fill(false));
+  if(s.marquee){const a=t>>1;for(let i=0;i<H;i++)for(let j=0;j<W;j++)if(i===0||j===0||i===H-1||j===W-1){
+    if((i===0||j===W-1)&&!(i===H-1&&j===W-1)?(i+j)%4===a%4:(i+j+3)%4===3-a%4)c[i][j]=true}}
+  return c;
+}
+function draw(cv,g){
+  const w=Math.round(cv.clientWidth-(cv.id?0:10)),q=Math.min(devicePixelRatio||1,3);if(w<=0)return;
+  const pw=Math.round(w*q),ph=Math.round(pw/W*H*1.08);
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  const x=cv.getContext('2d'),cw=pw/W,ch=ph/H;x.clearRect(0,0,pw,ph);
+  for(const on of[false,true]){
+    x.beginPath();
+    for(let i=0;i<H;i++)for(let j=0;j<W;j++)if(g[i][j]===on){
+      // slanted LED, as on the real badge
+      const a=j*cw,b=i*ch,X=u=>a+u*cw,Y=v=>b+v*ch;
+      x.moveTo(X(.02),Y(.7));x.lineTo(X(.7),Y(.03));x.lineTo(X(.98),Y(.3));x.lineTo(X(.3),Y(.97));x.closePath();
+    }
+    x.fillStyle=on?'#ff9a2e':'#262320';x.fill();
+  }
+}
+
+// static controls
+const tile=(type,name,val,label,sub,cv)=>`<label>${cv?`<canvas data-m="${val}" aria-hidden="true"></canvas>`:''}<input type="${type}" name="${name}" id="${name}-${val}" value="${val}"><b>${label}</b><small>${sub}</small></label>`;
+$('modes').innerHTML=MODES.map((m,i)=>tile('radio','mode',i,m[0],m[1],1)).join('');
+$('effects').innerHTML=FX.map(e=>tile('checkbox','fx',e[0],e[1],e[2])).join('');
+$('widths').innerHTML=WIDE.map(w=>tile('radio','wide',w[0],w[1],w[2])).join('');
+$('keys').innerHTML=[...'äöüßÄÖÜẞ'].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')+'<button type="button" id="clear">Clear</button>';
+
+let M=build('',false,false),json='',t=0,timer,last=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const demo=build('LED',false,false).map(r=>r.slice(0,23));
+const minis=[...document.querySelectorAll('#modes canvas')];
+const rest=()=>[0,1].includes(S.mode)?Math.min(M[0].length,W)+(S.mode?0:Math.max(0,W-M[0].length)):[14,14,0,0,24,18,43][S.mode-2];
+const paint=()=>draw($('led'),effects(frame(M,S.mode,t),t,S));
+const paintMinis=k=>minis.forEach((c,i)=>draw(c,frame(demo,i,k)));
+const hexByte=n=>'0x'+n.toString(16).padStart(2,'0');
+
+function update(){
+  const cs=chars(S.text),bad=[...new Set(cs.filter(c=>!FONT[c]))],ok=cs.some(c=>FONT[c]&&c!==' ');
+  M=build(S.text,S.wide,S.invert);
+  const n=M[0].length;
+  $('count').textContent=`${cs.length} of 64`;
+  $('size').textContent=ok?M.ink>W?`${M.ink} columns, badge shows 44`:`${M.ink} of 44 columns`:'Type a message';
+  $('sp').textContent=`${S.speed} of 8`;
+  const w=[];
+  if(bad.length)w.push(`Left out, because the badge font has no shape for it: ${bad.join(' ')}`);
+  if(ok&&n>W&&S.mode===4&&M.ink>W)w.push('Fixed shows only 44 columns, so part of this message will be cut off. Choose Left to show all of it.');
+  $('warn').textContent=w.join(' ');
+  json=ok?JSON.stringify({messages:[{text:toHex(M),flash:S.flash,marquee:S.marquee,speed:hexByte((S.speed-1)*16),mode:hexByte(S.mode),invert:S.invert}]}):'';
+  $('json').textContent=json||'Type a message to create the JSON.';
+  $('save').disabled=$('copy').disabled=!json;
+  $('note').textContent='';
+  $('led').setAttribute('aria-label',`Badge preview: ${cs.join('')}, ${MODES[S.mode][0]}`);
+  try{localStorage.setItem('ledbadge',JSON.stringify(S))}catch{}
+  if(!playing)t=rest();
+  paint();
+}
+function run(){
+  clearInterval(timer);$('play').textContent=playing?'Pause':'Play';
+  if(playing)timer=setInterval(()=>{if(document.hidden)return;t++;paint()},(200000-(S.speed-1)*175000/8)/1000);
+}
+function show(){
+  $('text').value=S.text;$('speed').value=S.speed;
+  $('mode-'+S.mode).checked=true;$('wide-'+(+S.wide)).checked=true;
+  FX.forEach(([k])=>$('fx-'+k).checked=S[k]);
+}
+$('text').addEventListener('input',e=>{const v=e.target.value.replace(/[\r\n]+/g,' ');if(v!==e.target.value)e.target.value=v;S.text=v;update()});
+$('speed').addEventListener('input',e=>{S.speed=+e.target.value;update();run()});
+$('modes').addEventListener('change',e=>{S.mode=+e.target.value;t=0;update()});
+$('widths').addEventListener('change',e=>{S.wide=e.target.value==='1';update()});
+$('effects').addEventListener('change',e=>{S[e.target.value]=e.target.checked;update()});
+$('keys').addEventListener('click',e=>{
+  const b=e.target.closest('button'),x=$('text');if(!b)return;
+  if(b.id==='clear'){x.value='';x.focus()}
+  else if(x.value.length-(x.selectionEnd-x.selectionStart)<64)x.setRangeText(b.dataset.c,x.selectionStart,x.selectionEnd,'end');
+  S.text=x.value;update();
+});
+$('play').addEventListener('click',()=>{playing=!playing;if(playing)t=0;run();miniRun()});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(json);$('note').textContent='Copied.'}
+  catch{getSelection().selectAllChildren($('json'));$('note').textContent='Copying was blocked. The JSON is selected, so you can copy it by hand.'}
+});
+let dl=null;$('save').hidden=true;
+const file=()=>(chars(S.text).join('').replace(/[äöüÄÖÜßẞ]/g,c=>({ä:'ae',ö:'oe',ü:'ue',Ä:'Ae',Ö:'Oe',Ü:'Ue',ß:'ss',ẞ:'SS'})[c]).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'badge')+'.json';
+$('save').addEventListener('click',async()=>{
+  const name=file();
+  try{await dl.save({filename:name,data:json});$('note').textContent=`Saved as ${name}.`}
+  catch{$('note').textContent='The download did not go through. You can use Copy JSON instead.'}
+});
+dl={save({filename,data}){
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+  a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+}};
+$('save').hidden=false;
+
+let mt,mk=0;
+function miniRun(){clearInterval(mt);if(playing)mt=setInterval(()=>{if(!document.hidden)paintMinis(++mk)},110);else minis.forEach((c,i)=>draw(c,frame(demo,i,[34,31,14,14,0,0,24,14,14][i])))}
+const ro=new ResizeObserver(()=>{paint();if(!playing)miniRun()});ro.observe($('led'));
+function start(d){
+  let o={};try{o=JSON.parse(localStorage.getItem('ledbadge'))||{}}catch{}
+  o={...o,...d};
+  if(o.text==='Grüße aus München!')delete o.text; // earlier default
+  for(const k in S)if(typeof o[k]===typeof S[k])S[k]=o[k];
+  S.text=chars(S.text).join('');S.speed=Math.min(8,Math.max(1,S.speed|0));S.mode=Math.min(8,Math.max(0,S.mode|0));
+  show();update();run();miniRun();
+}
+start({});
+}
+</script>
+</body>
+</html>
